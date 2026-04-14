@@ -6,11 +6,12 @@ A [WorkBuddy](https://www.codebuddy.cn/) Skill that helps researchers find solut
 
 ## ✨ Features
 
-- **Problem Decomposition** — Automatically breaks your question into 2-4 targeted English sub-queries
+- **Problem Decomposition** — Automatically breaks your question into 3-5 targeted English sub-queries (hard cap: 5)
 - **Multi-angle Search** — Searches arXiv via DeepXiv SDK with hybrid (semantic + keyword) matching
-- **Layered Filtering** — Merges, deduplicates, and ranks results by relevance score + citation count
+- **Layered Filtering** — Merges, deduplicates (by arxiv_id), and ranks by weighted score (relevance × 0.6 + citation × 0.4)
 - **Applicability Analysis** — Analyzes how each paper's method applies to your specific problem
 - **Obsidian Output** — Saves detailed reports as Markdown files to your note directory
+- **Robust Execution** — No temp scripts, strict JSON parsing, parallel brief calls (max 5), error recovery
 
 ## 🚀 Quick Start
 
@@ -57,11 +58,11 @@ You can also specify a time range:
 ```
 Your question (Chinese)
    ↓
-Auto-decompose into 2-4 English sub-queries
+Auto-decompose into 3-5 English sub-queries (max 5)
    ↓
-DeepXiv search (default: last 2 years, 15 results per query)
+DeepXiv search (default: last 2 years, 10 results per query, JSON format)
    ↓
-Merge & deduplicate → Top 10 → get brief info (title/TLDR/citations/keywords)
+Merge & deduplicate (by arxiv_id) → weighted rank → Top 10 → get brief info
    ↓
 Applicability analysis against your specific problem
    ↓
@@ -81,13 +82,32 @@ Each run generates a Markdown report containing:
 
 | Operation | API Calls |
 |-----------|-----------|
-| Search (3 sub-queries) | 3 |
+| Search (3-5 sub-queries) | 3-5 |
 | Brief (Top 10) | 10 |
 | Deep read (optional, 2-3 papers) | 2-3 |
-| **Standard total** | **~13** |
-| **With deep read** | **~16** |
+| **Standard total** | **~13-15** |
+| **With deep read** | **~16-18** |
 
 Free tier: 1,000 calls/day (anonymous) or 10,000 calls/day (registered).
+
+## 📝 Changelog
+
+### v2.0 (2026-04-14)
+
+Fixed 4 root causes from v1.0 field testing:
+
+| # | Issue | Fix |
+|---|-------|-----|
+| 1 | Search result parsing crash (wrote temp Python scripts) | Enforce `--format json`, parse in AI context, ban temp scripts |
+| 2 | 3 temp `.py` files created to workaround parsing | Added explicit "prohibited actions" list + merge/dedup rules |
+| 3 | Sub-queries inflated from 2-4 to 7 | Hard cap at 5, stronger wording |
+| 4 | Missing CLI parameter docs | Added full CLI parameter reference + JSON output schema |
+
+Also added: error handling strategy, parallel brief calls (max 5 per batch), serial search recommendation.
+
+### v1.0 (2026-04-14)
+
+Initial release.
 
 ## 🔧 DeepXiv Search Engine
 
